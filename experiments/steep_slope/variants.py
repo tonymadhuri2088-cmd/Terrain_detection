@@ -100,6 +100,7 @@ VARIANTS = {
     "E3":  (dict(), dict(select="balanced")),
     "E4":  (dict(), dict(adaptive_k=True)),
     "E5":  (dict(), dict(converge=True)),
+    "E6":  (dict(), dict(e6=True)),
 }
 
 def classify_x(xyz, variant="B", cfg=None, info=None):
@@ -108,7 +109,10 @@ def classify_x(xyz, variant="B", cfg=None, info=None):
     from filters import remove_outliers
     pk, rk = VARIANTS[variant]; keep = remove_outliers(xyz); xc = xyz[keep]
     g0 = pmf_x(xc, **pk)[0]; _, nb = cKDTree(xc[:, :2]).query(xc[:, :2], k=9); nb = nb[:, 1:]
-    inf = {}; g = refine_x(xc, g0, nb, info=inf, **rk)
+    inf = {}
+    if rk.get("e6"):
+        from experiments.steep_slope.e6 import refine_e6; g = refine_e6(xc, g0, nb, info=inf)
+    else: g = refine_x(xc, g0, nb, info=inf, **rk)
     out = np.zeros(len(xyz), bool); out[np.where(keep)[0][g]] = True
     tk = {k: v for k, v in rk.items() if k in ("tmode", "select", "adaptive_k", "lam", "clip")}
     terr = np.full(len(xyz), np.nan); terr[keep] = terrain(xc, g, **tk)

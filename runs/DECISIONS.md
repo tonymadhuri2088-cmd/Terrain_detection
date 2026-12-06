@@ -21,3 +21,6 @@ Note: the held-out protocols select within a grid that was designed after seeing
 
 ## Steep-slope experiments E1-E5 (experiments/steep_slope/REPORT.md)
 All seven variants REJECTED under the pre-registered rule; baseline retained. Nearest misses: E5 (convergence; ISPRS LOSO +0.33 F1 but Type II +0.62 and +4.2 pt roof leakage on a low building on a slope) and E1d (damped plane; steep recall 0.99, but samp41 -3.05). Baseline limitations documented: steep planar slopes (uphill edge band) and low flat roofs on slopes (87% roof leakage).
+
+## E6 – conservative adaptive iteration (REJECTED)
+Pre-registered in experiments/steep_slope/PREREG_E6.md. Steep recall +0.0856 (same as E5), but G_bigbld_low roof leakage +1.66 pts and ISPRS Type II +0.56 (LOSO) / +0.53 (LOSO-site) exceed the 0.5 limit. ISPRS LOSO F1 +0.18. Runtime 2-5x on slope-heavy tiles. Production five-round baseline retained; no further variants. See experiments/steep_slope/REPORT_E6.md.

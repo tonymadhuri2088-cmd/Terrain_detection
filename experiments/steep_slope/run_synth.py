@@ -12,7 +12,7 @@ def metrics(pred, truth):
 def one(args):
     variant, name, seed = args; sc = scenes.get(name, seed); xyz, truth = sc["xyz"], sc["truth"]; info = {}
     t0 = time.perf_counter(); pred, terr = classify_x(xyz, variant, info=info); sec = time.perf_counter() - t0
-    row = dict(variant=variant, scene=name, seed=seed, n=len(xyz), sec=sec, rounds=info.get("rounds_used"), **metrics(pred, truth))
+    row = dict(variant=variant, scene=name, seed=seed, n=len(xyz), sec=sec, rounds=info.get("rounds_used"), stop=info.get("stop"), **metrics(pred, truth))
     gm = truth & np.isfinite(terr)
     if sc["tfun"] is not None and gm.any():
         e = terr[gm] - sc["tfun"](xyz[gm, 0], xyz[gm, 1]); row.update(terr_bias=float(e.mean()), terr_rmse=float(np.sqrt((e ** 2).mean())))
@@ -29,4 +29,4 @@ if __name__ == "__main__":
     tasks = [(variant, n, s) for n in names for s in scenes.SEEDS]
     t0 = time.time()
     with ProcessPoolExecutor(4) as ex: rows = list(ex.map(one, tasks, chunksize=1))
-    f = f"experiments/steep_slope/results/synth_{variant}_{grp}.csv"; pd.DataFrame(rows).to_csv(f, index=False); print(variant, grp, len(rows), "runs", f"{time.time()-t0:.0f}s")
+    sfx = "" if scenes.SEED0 == 100 else f"_s{scenes.SEED0}"; f = f"experiments/steep_slope/results/synth_{variant}_{grp}{sfx}.csv"; pd.DataFrame(rows).to_csv(f, index=False); print(variant, grp, len(rows), "runs", f"{time.time()-t0:.0f}s")

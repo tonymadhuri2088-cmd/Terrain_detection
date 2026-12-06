@@ -1,7 +1,8 @@
 """Synthetic scenes with exact truth. scene(name, seed) -> dict(xyz, truth(bool ground), tfun(X,Y)->true terrain or None, masks{name: bool})."""
+import os
 import numpy as np
 from synth import make_scene, true_terrain
-SEEDS = list(range(100, 110)); DENS = 2.2222
+SEED0 = int(os.environ.get('SEED0', 100)); SEEDS = list(range(SEED0, SEED0 + 10)); DENS = 2.2222
 
 def _pts(n, size, rng): return rng.uniform(0, size, (2, n))
 
@@ -57,4 +58,4 @@ def _sparse(seed):
 def _dense(seed):
     rng = np.random.default_rng(seed); n = 60000; x, y = _pts(n, 60, rng); return dict(xyz=np.c_[x, y, rng.normal(0, .03, n)], truth=np.ones(n, bool), tfun=lambda X, Y: 0 * X, masks={})
 STEEP = [f"steep_s{s}_t{t}" for s in (0.3, 0.45, 0.6) for t in (60, 200)]
-GUARDS = ["G_flat", "G_slope0.3", "G_bld8_flat", "G_sparse", "G_dense", "G_city", "G_diag0.6", "G_sine", "G_step", "G_bigbld_tall", "G_bigbld_low"]
+GUARDS = ["G_flat", "G_slope0.3", "G_bld8_flat", "G_sparse", "G_dense", "G_city", "G_diag0.6", "G_sine", "G_step", "G_bigbld_tall", "G_bigbld_low", "G_lowroof_flat", "G_step1_flat"]
