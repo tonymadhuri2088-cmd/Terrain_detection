@@ -26,7 +26,7 @@ st.markdown("""<style>
 st.markdown("""<div class="hero"><small>AD301 · AI COURSE PROJECT 30</small>
 <h1>Terrain (DTM) Extraction from LiDAR</h1>
 <p>PMF initialisation + 5-round probabilistic MRF/ICM terrain agent</p>
-<p style="margin-top:6px"><b style="color:#fff">Tony Madhuri · AD24B1012</b> &nbsp;|&nbsp; Team members: Aravind Reddy, Vineet Sinha</p></div>""", unsafe_allow_html=True)
+<p style="margin-top:8px;color:#7FD1AE;font-size:.75rem;font-weight:700">TEAM MEMBERS</p><p style="color:#fff"><b>Tony Madhuri</b> · AD24B1012</p><p style="color:#fff"><b>Aravind Reddy</b></p><p style="color:#fff"><b>Vineet Sinha</b></p></div>""", unsafe_allow_html=True)
 
 d = Config()
 with st.sidebar:

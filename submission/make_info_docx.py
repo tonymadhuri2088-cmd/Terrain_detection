@@ -6,9 +6,9 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 NAVY, GREEN, GREY, LIGHT = "13232B", "2F7D5B", "5B6A70", "EEF3F0"
 d = Document(); s = d.sections[0]; s.page_width, s.page_height = Cm(21), Cm(29.7)
-s.left_margin = s.right_margin = Cm(1.4); s.top_margin = Cm(1.1); s.bottom_margin = Cm(0.9)
+s.left_margin = s.right_margin = Cm(1.4); s.top_margin = Cm(0.9); s.bottom_margin = Cm(0.7)
 st = d.styles["Normal"]; st.font.name = "Arial"; st.element.rPr.rFonts.set(qn("w:eastAsia"), "Arial"); st.font.size = Pt(10)
-st.paragraph_format.space_after = Pt(0); st.paragraph_format.space_before = Pt(0); st.paragraph_format.line_spacing = 1.08
+st.paragraph_format.space_after = Pt(0); st.paragraph_format.space_before = Pt(0); st.paragraph_format.line_spacing = 1.05
 def shade(c, fill):
     sh = OxmlElement("w:shd"); sh.set(qn("w:val"), "clear"); sh.set(qn("w:color"), "auto"); sh.set(qn("w:fill"), fill); c._tc.get_or_add_tcPr().append(sh)
 def borders(c, **kw):
@@ -47,13 +47,14 @@ def body(text_parts, cell=None, after=0):
     for t, b in text_parts: run(p, t, b, 10)
     p.paragraph_format.space_after = Pt(after); return p
 # banner
-t = table(1, 1, [18.2]); c = t.cell(0, 0); shade(c, NAVY); margins(c, 170, 170, 260, 260)
+t = table(1, 1, [18.2]); c = t.cell(0, 0); shade(c, NAVY); margins(c, 110, 110, 260, 260)
 p = c.paragraphs[0]; run(p, "AD301 · AI COURSE PROJECT 30", True, 10, "7FD1AE"); p.paragraph_format.space_after = Pt(2)
 p = c.add_paragraph(); run(p, "Terrain (DTM) Extraction from LiDAR", True, 20, "FFFFFF"); p.paragraph_format.space_after = Pt(2)
 p = c.add_paragraph(); run(p, "A probabilistic agent that finds the bare earth under buildings and trees", False, 10.5, "C9D6D2"); p.paragraph_format.space_after = Pt(4)
-p = c.add_paragraph(); run(p, "Tony Madhuri  |  Roll no. AD24B1012", True, 10, "FFFFFF"); p.paragraph_format.space_after = Pt(2)
-p = c.add_paragraph(); run(p, "Team members: Aravind Reddy, Vineet Sinha", False, 10, "C9D6D2")
-spacer(7)
+p = c.add_paragraph(); run(p, "TEAM MEMBERS", True, 8.5, "7FD1AE"); p.paragraph_format.space_after = Pt(1)
+for nm, extra in (("Tony Madhuri", "   |   Roll no. AD24B1012"), ("Aravind Reddy", ""), ("Vineet Sinha", "")):
+    p = c.add_paragraph(); run(p, nm, True, 10, "FFFFFF"); run(p, extra, False, 10, "C9D6D2"); p.paragraph_format.space_after = Pt(0)
+spacer(5)
 # problem + objectives side by side
 t = table(1, 2, [8.9, 9.3]); a, b = t.cell(0, 0), t.cell(0, 1)
 for c in (a, b): margins(c, 0, 0, 60, 120)
@@ -62,7 +63,7 @@ body([("Airborne LiDAR returns hit buildings, trees and ground alike. Flood mode
 run(b.paragraphs[0], "OBJECTIVES", True, 10, GREEN); b.paragraphs[0].paragraph_format.space_after = Pt(5)
 for t_ in ("Classify LAS/LAZ points into ground and non-ground.", "Produce a 1 m GeoTIFF DTM, a classified LAS and a visual.", "Compare methods: precision, recall, F1, Type I/II error, run time.", "Validate honestly on held-out data."):
     p = b.add_paragraph(); p.paragraph_format.space_after = Pt(3); run(p, "▪ ", True, 10, GREEN); run(p, t_, False, 10)
-spacer(7)
+spacer(5)
 # novelty with callout
 t = table(1, 2, [12.9, 5.3]); a, b = t.cell(0, 0), t.cell(0, 1); margins(a, 0, 0, 60, 160); shade(b, LIGHT); margins(b, 80, 80, 140, 140); b.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
 run(a.paragraphs[0], "NOVELTY AND KEY CONTRIBUTION", True, 10, GREEN); a.paragraphs[0].paragraph_format.space_after = Pt(4)
@@ -70,23 +71,23 @@ body([("A probabilistic reasoning agent on top of PMF: it estimates the terrain 
 p = b.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; run(p, "+1.46", True, 26, GREEN)
 p = b.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; run(p, "F1 points over tuned PMF, held-out", True, 9.5, NAVY)
 p = b.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; run(p, "95% CI +0.36 to +2.78 · 10 of 15 samples better · p = 0.026", False, 10, GREY)
-spacer(7)
+spacer(5)
 section("Proposed method: agent system architecture")
-p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(6); p.paragraph_format.space_after = Pt(8); p.add_run().add_picture("docs/figures/fig01_architecture.png", width=Cm(16.0))
+p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(6); p.paragraph_format.space_after = Pt(8); p.add_run().add_picture("docs/figures/fig01_architecture.png", width=Cm(15.2))
 section("Key results: ISPRS Filtertest, 15 labelled samples, leave-one-sample-out")
 spacer(6)
 rows = [("Method (held-out)", "F1", "Type I", "Type II", "Total error"), ("Slope filter (Vosselman, 2000)", "90.4 %", "7.6 %", "23.4 %", "11.5 %"), ("PMF, tuned (Zhang et al., 2003)", "94.7 %", "5.3 %", "9.4 %", "6.5 %"), ("Ours: PMF + 5-round MRF/ICM agent", "96.1 %", "4.0 %", "6.4 %", "4.9 %")]
 t = table(4, 5, [7.4, 2.7, 2.7, 2.7, 2.7])
 for i, row in enumerate(rows):
     for j, v in enumerate(row):
-        c = t.cell(i, j); margins(c, 55, 55, 120, 120); c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        c = t.cell(i, j); margins(c, 40, 40, 120, 120); c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
         borders(c, bottom=(4, "CFC9B6"))
         if i == 0: shade(c, NAVY); run(p, v, True, 10, "FFFFFF")
         elif i == 3: shade(c, "DCEBE1"); run(p, v, True, 10, NAVY)
         else: run(p, v, False, 10, NAVY)
 p = d.add_paragraph(); p.paragraph_format.space_before = Pt(6); run(p, "Real USGS 3DEP tile (125,000 points): DTM RMSE against a DTM from vendor ground points 0.23 m vs 0.26 m (PMF); this is agreement, not absolute accuracy. 27 tests pass; about 0.6 s for 38,000 points, 7 s for 320,000 points.", False, 10)
-spacer(7)
+spacer(5)
 section("Tools, technologies and datasets")
 p = d.add_paragraph(); p.paragraph_format.space_before = Pt(6); run(p, "Python 3.10, NumPy, SciPy (KD-tree, Delaunay, morphology), laspy, rasterio, Matplotlib. ", False, 10); run(p, "Data: ", True, 10); run(p, "ISPRS Filtertest (Sithole and Vosselman, 2003; 15 labelled samples), USGS 3DEP LAZ tile (San Francisco, 2018), synthetic scenes for known-truth tests. Own implementation of PMF, slope filter and agent.", False, 10)
 d.save("submission/AD24B1012_Terrain_DTM_Extraction_from_LiDAR_Info.docx")
