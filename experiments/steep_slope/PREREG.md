@@ -27,3 +27,8 @@ A variant is a promotion CANDIDATE only if ALL hold:
 4. Protocol integrity: variant run through the patched runner with options off reproduces runs/baseline_v1/grid.csv exactly.
 5. All 26 existing tests plus new regression tests pass.
 Otherwise REJECT. No promotion without the user's explicit approval.
+
+## Amendment 1 (committed before any evaluation on seeds 100-109, ISPRS or USGS)
+* Implementation bug found in the smoke test (throw-away seeds 998/999 only): E1b was run with the default ridge 1.0 instead of the pre-registered 1e-6, which made it identical to E1c. Fixed (E1b: ridge 1e-6, no clamp).
+* Smoke test also showed that the pre-registered E1c (ridge 1.0 + clamp 1.0 m) is so over-damped that it is almost the constant estimator (terrain bias -0.81 m vs -0.82 m). It is kept unchanged as pre-registered, and ONE additional damped setting is added before evaluation: **E1d = ridge 0.01, clamp +-1.0 m**, chosen from a 5-value ridge scan on the two smoke seeds (not judged, not ISPRS). The E1 ablation is therefore: E1a constant, E1b undamped, E1c ridge 1.0, E1d ridge 0.01 (all clamp 1.0 except E1b).
+* Consequence for the decision rule: E1b, E1c and E1d are each judged separately by the same rule; the family's multiple-testing is noted in the report.
