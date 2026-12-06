@@ -1,0 +1,179 @@
+{
+ "facts": {
+  "slope": 0.6,
+  "angle_deg": 30.96375653207352,
+  "n": 8000,
+  "n_after_outlier_removal": 8000,
+  "area_m2": 3600,
+  "density_per_m2": 2.2222222222222223,
+  "mean_nn_spacing_m": 0.3395984405519892,
+  "mean_6nn_radius_m": 0.9170194188681179,
+  "z_noise_sd_m": 0.029714339023290532,
+  "z_range_m": 36.084797741581085,
+  "truth_ground_fraction": 1.0,
+  "surface": "planar, tilted along +x, Gaussian z-noise sd 0.03, XY uniform random",
+  "rise_over_one_spacing_m": 0.2037590643311935,
+  "cutoffs_resid_m": [
+   -0.9385299999999996,
+   0.6331200000000003
+  ]
+ },
+ "recall_pmf_then_rounds1to5": [
+  0.514125,
+  0.793,
+  0.8005,
+  0.81025,
+  0.823,
+  0.836
+ ],
+ "pmf_recall_after_window(w,dh,recall)": [
+  [
+   3,
+   0.3,
+   0.655375
+  ],
+  [
+   5,
+   0.6,
+   0.63375
+  ],
+  [
+   9,
+   1.2,
+   0.6225
+  ],
+  [
+   13,
+   1.8,
+   0.606625
+  ],
+  [
+   17,
+   2.4,
+   0.594125
+  ],
+  [
+   21,
+   3.0,
+   0.586
+  ],
+  [
+   25,
+   3.0,
+   0.557125
+  ],
+  [
+   29,
+   3.0,
+   0.539
+  ],
+  [
+   33,
+   3.0,
+   0.514125
+  ]
+ ],
+ "pmf_H1": {
+  "frac_points_more_than_dh0_above_own_cell_min": 0.203,
+  "mean_height_above_cell_min": 0.14060649698485095,
+  "expected_relief_per_1m_cell": 0.6,
+  "pmf_recall_dh0_matched": 0.785125
+ },
+ "oracle_init_recall_rounds": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "matched_dh0_PMF_init_recall_rounds": [
+  0.785125,
+  0.79525,
+  0.802625,
+  0.81325,
+  0.8265,
+  0.8395
+ ],
+ "terrain_error_vs_truth": {
+  "oracle labels, agent IDW (self included)": {
+   "bias": -0.0004917945452503301,
+   "rms": 0.056145500767930505,
+   "sd": 0.05614334684187386
+  },
+  "oracle labels, self excluded": {
+   "bias": -0.00035054714495177095,
+   "rms": 0.10791098223193714,
+   "sd": 0.10791041285696493
+  },
+  "PMF-init labels": {
+   "bias": -0.8807816319533411,
+   "rms": 2.143463959521658,
+   "sd": 1.9541395709063034
+  },
+  "labels after round 1": {
+   "bias": -0.7953838148675406,
+   "rms": 1.9943545931493691,
+   "sd": 1.8288834928072217
+  },
+  "labels after round 5": {
+   "bias": -0.5132226684983648,
+   "rms": 1.443168756255472,
+   "sd": 1.348828584947466
+  }
+ },
+ "local_plane_fit_oracle_terrain_rms": 0.018067605844623885,
+ "idw_weighted_centroid_offset_along_slope(|mean|,mean)_m": {
+  "oracle": [
+   0.0712822153107787,
+   -0.0007160657223568929
+  ],
+  "pmf_init": [
+   1.5480336517783129,
+   -1.463058268009158
+  ],
+  "round5": [
+   0.912898772707042,
+   -0.8532789725609773
+  ]
+ },
+ "final_FN": {
+  "n": 1312,
+  "frac_of_points": 0.164,
+  "unary_rejects_share": 0.9992378048780488,
+  "resid_above_cutoff_share": 0.9992378048780488,
+  "resid_below_cutoff_share": 0.0,
+  "mean_resid_FN": 3.52137529333272,
+  "mean_resid_TP": 0.007065861737847264,
+  "sd_resid_TP": 0.07965071524257543
+ },
+ "gaussian_H5": {
+  "oracle_IDW_resid_sd": 0.056454769376623665,
+  "oracle_IDW_resid_mean": 0.0004755317809742204,
+  "frac_true_ground_outside_unary_cutoffs_with_oracle_labels": 0.0
+ },
+ "beta0_recall_rounds": [
+  0.792875,
+  0.80075,
+  0.810375,
+  0.823,
+  0.835875
+ ],
+ "sigma0.4_recall_rounds(diagnostic)": [
+  0.80675,
+  0.837375,
+  0.863875,
+  0.88975,
+  0.914625
+ ],
+ "boundary": {
+  "frac_points_within_3m": 0.1925,
+  "recall_border": 0.6753246753246753,
+  "recall_interior": 0.8743034055727554,
+  "pmf_recall_border": 0.42207792207792205,
+  "pmf_recall_interior": 0.5360681114551084
+ },
+ "uphill_vs_downhill_recall": {
+  "downhill_x_lt30": 1.0,
+  "uphill_x_gt30": 0.6712603357554497
+ }
+}
