@@ -40,6 +40,18 @@ Read these with the caveats below: DTM numbers are **agreement with a DTM interp
 
 Error maps: `docs/figures/fig04_error_maps.png`. All captions: `docs/FIGURE_CAPTIONS.md`. References: `docs/REFERENCES.md`.
 
+![Method comparison](docs/figures/fig09_method_comparison.png)
+*Fig. 9: held-out comparison with the slope filter and tuned PMF.*
+
+![Paired per-sample change](docs/figures/fig10_paired_per_sample.png)
+*Fig. 10: per-sample gains and losses with the paired bootstrap interval.*
+
+![Ablation](docs/figures/fig11_ablation.png)
+*Fig. 11: ablation. Re-estimating the terrain gives the gain; the neighbour term adds nothing.*
+
+![Runtime and memory](docs/figures/fig12_runtime_memory.png)
+*Fig. 12: run time and peak memory on 4 CPU cores.*
+
 ## Quick start
 ```bash
 python3.10 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
