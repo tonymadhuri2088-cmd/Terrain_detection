@@ -25,7 +25,8 @@ st.markdown("""<style>
 </style>""", unsafe_allow_html=True)
 st.markdown("""<div class="hero"><small>AD301 · AI COURSE PROJECT 30</small>
 <h1>Terrain (DTM) Extraction from LiDAR</h1>
-<p>PMF initialisation + 5-round probabilistic MRF/ICM terrain agent · Tony Madhuri · AD24B1012</p></div>""", unsafe_allow_html=True)
+<p>PMF initialisation + 5-round probabilistic MRF/ICM terrain agent</p>
+<p style="margin-top:6px"><b style="color:#fff">Tony Madhuri · AD24B1012</b> &nbsp;|&nbsp; Team members: Aravind Reddy, Vineet Sinha</p></div>""", unsafe_allow_html=True)
 
 d = Config()
 with st.sidebar:
