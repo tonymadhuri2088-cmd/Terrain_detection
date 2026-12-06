@@ -51,7 +51,8 @@ t = table(1, 1, [18.2]); c = t.cell(0, 0); shade(c, NAVY); margins(c, 140, 140, 
 p = c.paragraphs[0]; run(p, "AD301 · AI COURSE PROJECT 30", True, 10, "7FD1AE"); p.paragraph_format.space_after = Pt(2)
 p = c.add_paragraph(); run(p, "Terrain (DTM) Extraction from LiDAR", True, 20, "FFFFFF"); p.paragraph_format.space_after = Pt(2)
 p = c.add_paragraph(); run(p, "A probabilistic agent that finds the bare earth under buildings and trees", False, 10.5, "C9D6D2"); p.paragraph_format.space_after = Pt(4)
-p = c.add_paragraph(); run(p, "Aravind Reddy  |  Roll no. AD24B1036  |  Individual project (team size 1)", True, 10, "FFFFFF")
+p = c.add_paragraph(); run(p, "Tony Madhuri  |  Roll no. AD24B1012", True, 10, "FFFFFF"); p.paragraph_format.space_after = Pt(2)
+p = c.add_paragraph(); run(p, "Team members: Aravind Reddy, Vineet Sinha", False, 10, "C9D6D2")
 spacer(4)
 # problem + objectives side by side
 t = table(1, 2, [8.9, 9.3]); a, b = t.cell(0, 0), t.cell(0, 1)
@@ -88,4 +89,4 @@ p = d.add_paragraph(); p.paragraph_format.space_before = Pt(3); run(p, "Real USG
 spacer(4)
 section("Tools, technologies and datasets")
 p = d.add_paragraph(); p.paragraph_format.space_before = Pt(3); run(p, "Python 3.10, NumPy, SciPy (KD-tree, Delaunay, morphology), laspy, rasterio, Matplotlib. ", False, 10); run(p, "Data: ", True, 10); run(p, "ISPRS Filtertest (Sithole and Vosselman, 2003; 15 labelled samples), USGS 3DEP LAZ tile (San Francisco, 2018), synthetic scenes for known-truth tests. Own implementation of PMF, slope filter and agent.", False, 10)
-d.save("submission/AD24B1036_Terrain_DTM_Extraction_from_LiDAR_Info.docx")
+d.save("submission/AD24B1012_Terrain_DTM_Extraction_from_LiDAR_Info.docx")

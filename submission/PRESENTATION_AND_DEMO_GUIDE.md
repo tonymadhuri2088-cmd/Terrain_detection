@@ -1,10 +1,10 @@
 # Showcase submission guide (deadline 8 Dec 2026, 11:59 PM)
 
 Files to submit (names from the form):
-- `AD24B1036_Terrain_DTM_Extraction_from_LiDAR.mp4` (your recording: 720p, at most 7 min, at most 50 MB, face visible all the time)
-- `AD24B1036_Terrain_DTM_Extraction_from_LiDAR_Info.pdf` (already made, exactly 1 page, 10 pt; in `submission/`)
+- `AD24B1012_Terrain_DTM_Extraction_from_LiDAR.mp4` (your recording: 720p, at most 7 min, at most 50 MB, face visible all the time)
+- `AD24B1012_Terrain_DTM_Extraction_from_LiDAR_Info.pdf` (already made, exactly 1 page, 10 pt; in `submission/`)
 
-Check the roll number format on the form (AD24B1036) before you rename.
+Check the roll number format on the form (AD24B1012) before you rename.
 
 ## Recording plan (7 min)
 | time | part | slide / action |
