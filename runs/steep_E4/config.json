@@ -1,0 +1,18 @@
+{
+ "run_id": "steep_E4",
+ "variant": "E4",
+ "pmf_opts": {},
+ "refine_opts": {
+  "adaptive_k": true
+ },
+ "default": {
+  "pmf": [
+   1.0,
+   33.0,
+   0.15
+  ],
+  "sigma": 0.2,
+  "beta": 0.1,
+  "rounds": 5
+ }
+}

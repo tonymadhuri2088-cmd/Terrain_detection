@@ -18,3 +18,6 @@ Note: the held-out protocols select within a grid that was designed after seeing
 - main.py rewritten around pipeline.classify (original kept as runs/main_v1_original.py.txt). pipeline.classify reproduces baseline confusion counts exactly on all 15 ISPRS samples.
 - Fixed crashes: empty/<50-point/NaN/duplicate/collinear input, 2-column text, LAS with no class 2 (evaluation skipped), noise classes 7/18 and withheld points dropped, GeoTIFF now has nodata=-9999 and CRS (from LAS or --crs), outputs read back and validated.
 - Measured limitation (tests_edge.py::test_very_steep_slope_known_limit): uniform plane slope 0.3 -> recall 1.00; 0.45 -> 0.90; 0.6 (31 deg) -> 0.84 (PMF alone 0.51). Not fixed: no variant tested yet that helps without hurting the ISPRS samples.
+
+## Steep-slope experiments E1-E5 (experiments/steep_slope/REPORT.md)
+All seven variants REJECTED under the pre-registered rule; baseline retained. Nearest misses: E5 (convergence; ISPRS LOSO +0.33 F1 but Type II +0.62 and +4.2 pt roof leakage on a low building on a slope) and E1d (damped plane; steep recall 0.99, but samp41 -3.05). Baseline limitations documented: steep planar slopes (uphill edge band) and low flat roofs on slopes (87% roof leakage).

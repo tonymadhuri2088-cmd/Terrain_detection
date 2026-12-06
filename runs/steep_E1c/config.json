@@ -1,0 +1,20 @@
+{
+ "run_id": "steep_E1c",
+ "variant": "E1c",
+ "pmf_opts": {},
+ "refine_opts": {
+  "tmode": "plane_damped",
+  "lam": 1.0,
+  "clip": 1.0
+ },
+ "default": {
+  "pmf": [
+   1.0,
+   33.0,
+   0.15
+  ],
+  "sigma": 0.2,
+  "beta": 0.1,
+  "rounds": 5
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "run_id": "steep_E5",
+ "variant": "E5",
+ "pmf_opts": {},
+ "refine_opts": {
+  "converge": true
+ },
+ "default": {
+  "pmf": [
+   1.0,
+   33.0,
+   0.15
+  ],
+  "sigma": 0.2,
+  "beta": 0.1,
+  "rounds": 5
+ }
+}

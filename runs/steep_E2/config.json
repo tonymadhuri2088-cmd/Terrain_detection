@@ -1,0 +1,18 @@
+{
+ "run_id": "steep_E2",
+ "variant": "E2",
+ "pmf_opts": {
+  "pad": true
+ },
+ "refine_opts": {},
+ "default": {
+  "pmf": [
+   1.0,
+   33.0,
+   0.15
+  ],
+  "sigma": 0.2,
+  "beta": 0.1,
+  "rounds": 5
+ }
+}
