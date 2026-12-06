@@ -35,13 +35,23 @@ def big_building(seed, h_up, size=120, slope=0.3, fp=(46, 74)):
         masks={"roof": inside, "roof_uphill_3m": inside & (x > b - 3), "roof_downhill_3m": inside & (x < a + 3), "hill_adjacent_6m": (~inside) & (d_out < 6),
                "hill_uphill_side": (~inside) & (x > b) & (x < b + 10) & (y > a) & (y < b), "hill_other": (~inside) & (d_out >= 6)})
 
+def low_roof_flat(seed, size=60, h=1.2):
+    """20 x 20 m flat roof only 1.2 m above FLAT terrain."""
+    rng = np.random.default_rng(seed); n = int(DENS * size ** 2); x, y = _pts(n, size, rng); inside = (x > 20) & (x < 40) & (y > 20) & (y < 40)
+    return dict(xyz=np.c_[x, y, rng.normal(0, .03, n) + h * inside], truth=~inside, tfun=lambda X, Y: 0 * X, masks={"roof": inside, "ground_near_roof": (~inside) & (x > 14) & (x < 46) & (y > 14) & (y < 46)})
+
+def step_flat(seed, size=60, h=1.0):
+    """1 m terrace step on flat ground (legitimate terrain discontinuity)."""
+    rng = np.random.default_rng(seed); n = int(DENS * size ** 2); x, y = _pts(n, size, rng); f = lambda X, Y: h * (X > size / 2)
+    return dict(xyz=np.c_[x, y, f(x, y) + rng.normal(0, .03, n)], truth=np.ones(n, bool), tfun=f, masks={"near_step": np.abs(x - size / 2) < 5})
+
 def city(seed): xyz, g = make_scene(size=200, density=2.0, seed=seed); return dict(xyz=xyz, truth=g, tfun=lambda X, Y: true_terrain(X, Y), masks={})
 
 def get(name, seed):
     if name.startswith("steep_"): _, s, t = name.split("_"); return steep(float(s[1:]), int(t[1:]), seed)
     return {"G_flat": lambda s: steep(0.0, 60, s), "G_slope0.3": lambda s: steep(0.3, 60, s), "G_bld8_flat": building_flat,
             "G_sparse": lambda s: _sparse(s), "G_dense": lambda s: _dense(s), "G_city": city, "G_diag0.6": lambda s: steep(0.6, 60, s, "diag"),
-            "G_sine": sine, "G_step": step, "G_bigbld_tall": lambda s: big_building(s, 3.0), "G_bigbld_low": lambda s: big_building(s, 1.5)}[name](seed)
+            "G_sine": sine, "G_step": step, "G_bigbld_tall": lambda s: big_building(s, 3.0), "G_bigbld_low": lambda s: big_building(s, 1.5), "G_lowroof_flat": low_roof_flat, "G_step1_flat": step_flat}[name](seed)
 def _sparse(seed):
     rng = np.random.default_rng(seed); n = 300; x, y = _pts(n, 200, rng); return dict(xyz=np.c_[x, y, rng.normal(0, .03, n)], truth=np.ones(n, bool), tfun=lambda X, Y: 0 * X, masks={})
 def _dense(seed):
