@@ -13,3 +13,8 @@ Protocol for every row: identical 76-configuration grid (4 PMF settings plain + 
 Downstream surface check (runs/dtm_eval_loso.csv, LOSO configs, mean over 15 samples, DTM from predicted ground vs DTM from reference ground, 1 m grid): PMF RMSE 1.72 m / MAE 0.57 m; baseline agent 0.95 m / 0.26 m; A2 0.5: 1.04 m / 0.27 m. Agent vs PMF: better on 10 of 15 samples, p = 0.12 (the mean gap is driven by a few samples with large building errors).
 
 Note: the held-out protocols select within a grid that was designed after seeing all 15 samples (see AUDIT.md section 4), so even LOSO-site F1 is an optimistic estimate; the independent check is the USGS tile (automatic labels) and synthetic scenes.
+
+## Phase 6-7 (software hardening)
+- main.py rewritten around pipeline.classify (original kept as runs/main_v1_original.py.txt). pipeline.classify reproduces baseline confusion counts exactly on all 15 ISPRS samples.
+- Fixed crashes: empty/<50-point/NaN/duplicate/collinear input, 2-column text, LAS with no class 2 (evaluation skipped), noise classes 7/18 and withheld points dropped, GeoTIFF now has nodata=-9999 and CRS (from LAS or --crs), outputs read back and validated.
+- Measured limitation (tests_edge.py::test_very_steep_slope_known_limit): uniform plane slope 0.3 -> recall 1.00; 0.45 -> 0.90; 0.6 (31 deg) -> 0.84 (PMF alone 0.51). Not fixed: no variant tested yet that helps without hurting the ISPRS samples.

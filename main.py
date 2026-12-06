@@ -1,68 +1,111 @@
-"""Run the full pipeline: load -> denoise -> filter (3 methods) -> DTM -> evaluate -> plots.
-Usage: python main.py                # synthetic demo
-       python main.py file.las       # real LiDAR (uses existing class-2 labels as reference if present)"""
-import argparse, os, time, numpy as np, matplotlib
+"""Ground classification + DTM from airborne LiDAR.
+
+    python main.py input.las --out output/            # LAS/LAZ or ISPRS .txt; omit input for the synthetic demo
+    python main.py input.las --out output/ --config my.json --compare
+
+Outputs (in --out): classified.las, dtm.tif (GeoTIFF, nodata + CRS when the input has one), result.png, report.json, run.log.
+Exit codes: 0 ok, 2 bad input/config, 1 unexpected error."""
+import argparse, json, logging, os, sys, time, platform
+from dataclasses import asdict, fields
+import numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from synth import make_scene, true_terrain
-from lasio import read_las, read_txt, write_las
-from filters import remove_outliers, pmf, slope_filter, icm_refine
-from dtm import build_dtm, save_geotiff
+from lasio import read_las_full, read_txt, write_las, validate_las, InputError
+from pipeline import Config, classify
+from dtm import build_dtm, save_geotiff, validate_geotiff
 from evaluate import metrics
 
-ap = argparse.ArgumentParser()
-ap.add_argument("path", nargs="?", help=".las/.laz, or ISPRS .txt reference file (X Y Z 0/1). Omit for synthetic demo")
-ap.add_argument("--out", default=".", help="folder for dtm.tif, classified.las, result.png")
-ap.add_argument("--cell", type=float, default=1.0, help="DTM / filter grid size in metres")
-ap.add_argument("--slope", type=float, default=0.15, help="PMF terrain slope parameter")
-ap.add_argument("--max-slope", type=float, default=0.35, help="slope-filter maximum terrain slope (rise/run)")
-ap.add_argument("--radius", type=float, default=6.0, help="slope-filter search radius (m)")
-ap.add_argument("--sigma", type=float, default=0.2, help="MRF: allowed spread (m) of ground around the estimated terrain")
-ap.add_argument("--beta", type=float, default=0.1, help="MRF: neighbour-agreement strength (0 = ignore neighbours)")
-ap.add_argument("--rounds", type=int, default=5, help="MRF: number of terrain re-estimation rounds")
-ap.add_argument("--max-window", type=float, default=33.0, help="PMF largest window (m); > biggest building")
-args = ap.parse_args()
-os.makedirs(args.out, exist_ok=True)
-CELL = args.cell
-if args.path:
-    xyz, ref = (read_txt if args.path.lower().endswith(".txt") else read_las)(args.path); synthetic = False
-else:
-    xyz, ref = make_scene(); synthetic = True
-print(f"{len(xyz):,} points loaded")
+log = logging.getLogger("lidar_dtm")
 
-keep = remove_outliers(xyz)
-xyz_c, ref_c = xyz[keep], (ref[keep] if ref is not None else None)
-print(f"outliers removed: {(~keep).sum()}")
 
-results, t = {}, {}
-t0 = time.time(); g_pmf, terr = pmf(xyz_c, cell=CELL, max_window=args.max_window, slope=args.slope); t["PMF"] = time.time() - t0
-results["PMF"] = g_pmf
-t0 = time.time(); results["Slope"] = slope_filter(xyz_c, radius=args.radius, max_slope=args.max_slope); t["Slope"] = time.time() - t0
-t0 = time.time(); results["PMF+MRF(ICM)"] = icm_refine(xyz_c, g_pmf, terr, sigma=args.sigma, beta=args.beta, rounds=args.rounds); t["PMF+MRF(ICM)"] = time.time() - t0 + t["PMF"]
+def parse():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("path", nargs="?", help=".las/.laz or ISPRS .txt (X Y Z label). Omit for the synthetic demo")
+    ap.add_argument("--out", default="output", help="output folder (created if missing)")
+    ap.add_argument("--config", help="JSON file with any Config fields (command-line flags override it)")
+    ap.add_argument("--crs", help="CRS for the GeoTIFF when the input has none, e.g. EPSG:26910")
+    ap.add_argument("--seed", type=int, default=0, help="seed for the synthetic demo")
+    ap.add_argument("--compare", action="store_true", help="also run PMF-only and the slope filter for comparison (slow on big inputs)")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    d = Config()
+    for f in fields(Config):
+        flag = "--" + f.name.replace("_", "-")
+        if f.type is bool: ap.add_argument(flag, action="store_true", default=None, help=f"default {getattr(d, f.name)}")
+        else: ap.add_argument(flag, type=f.type, default=None, help=f"default {getattr(d, f.name)}")
+    return ap.parse_args()
 
-print(f"\n{'method':<14}{'prec':>7}{'recall':>8}{'F1':>7}{'time(s)':>9}" + ("   DTM RMSE(m)" if synthetic else ""))
-bounds = (*xyz_c[:, :2].min(0), *xyz_c[:, :2].max(0))
-dtms = {}
-for name, g in results.items():
-    dtm, origin = build_dtm(xyz_c[g], CELL, bounds); dtms[name] = (dtm, origin)
-    row = f"{name:<14}"
-    if ref_c is not None:
-        full = np.zeros(len(xyz), bool); full[np.where(keep)[0][g]] = True; m = metrics(full, ref); row += f"{m['precision']:>7.3f}{m['recall']:>8.3f}{m['f1']:>7.3f}"
-    row += f"{t[name]:>9.2f}"
+
+def build_config(args):
+    vals = {}
+    if args.config:
+        try: vals = json.load(open(args.config))
+        except Exception as e: raise InputError(f"cannot read config '{args.config}': {e}") from e
+        unknown = set(vals) - {f.name for f in fields(Config)}
+        if unknown: raise InputError(f"unknown config keys: {sorted(unknown)}")
+    for f in fields(Config):
+        v = getattr(args, f.name)
+        if v is not None: vals[f.name] = v
+    return Config(**vals).validate()
+
+
+def main():
+    args = parse()
+    os.makedirs(args.out, exist_ok=True)
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(os.path.join(args.out, "run.log"), mode="w")])
+    cfg = build_config(args)
+    crs_wkt, synthetic = None, False
+    if args.path:
+        if not os.path.isfile(args.path): raise InputError(f"input file not found: {args.path}")
+        if args.path.lower().endswith(".txt"): xyz, ref = read_txt(args.path)
+        else:
+            d = read_las_full(args.path); xyz, ref, crs_wkt = d["xyz"], d["ref"], d["crs_wkt"]
+            if d["n_noise_dropped"]: log.info("dropped %d points flagged as noise/withheld", d["n_noise_dropped"])
+    else:
+        from synth import make_scene, true_terrain
+        np.random.seed(args.seed); xyz, ref = make_scene(); synthetic = True
+    log.info("%s points loaded%s", f"{len(xyz):,}", " (synthetic demo)" if synthetic else "")
+    if ref is None: log.info("no reference ground labels in input: accuracy will not be reported")
+    crs = args.crs or crs_wkt
+    if not crs and not synthetic: log.warning("no CRS in input and none given (--crs): GeoTIFF will be written without georeferencing")
+
+    ground, info = classify(xyz, cfg)
+    report = dict(input=args.path or "synthetic", n_points=int(len(xyz)), info=info,
+                  environment=dict(python=platform.python_version(), numpy=np.__version__))
+    if ref is not None:
+        m = metrics(ground, ref); report["metrics"] = {k: float(v) for k, v in m.items()}
+        log.info("precision %.4f  recall %.4f  F1 %.4f", m["precision"], m["recall"], m["f1"])
+
+    gx = xyz[ground]; bounds = (*xyz[:, :2][np.isfinite(xyz[:, :2]).all(1)].min(0), *xyz[:, :2][np.isfinite(xyz[:, :2]).all(1)].max(0))
+    dtm, origin, dinfo = build_dtm(gx, cfg.cell, bounds, return_info=True)
+    tif = os.path.join(args.out, "dtm.tif"); save_geotiff(tif, dtm, origin, crs=crs, tags=dict(method=dinfo["method"]))
+    report["dtm"] = validate_geotiff(tif, expected_shape=dtm.shape, expected_cell=cfg.cell, expect_crs=bool(crs)); report["dtm"]["interpolation"] = dinfo["method"]
+    las = os.path.join(args.out, "classified.las"); sc = write_las(las, xyz, ground, crs_wkt=crs if crs and str(crs).startswith(("PROJCS", "GEOGCS", "COMPD")) else crs_wkt)
+    report["las"] = validate_las(las, xyz, ground, sc)
     if synthetic:
-        gx, gy = np.meshgrid(np.arange(origin[0] + CELL / 2, bounds[2], CELL), np.arange(origin[1] + CELL / 2, bounds[3], CELL))
-        inner = (slice(5, -5), slice(5, -5))      # ignore 5 m border (extrapolation)
-        row += f"   {np.sqrt(np.mean((dtm - true_terrain(gx, gy))[inner] ** 2)):.3f}"
-    print(row)
+        gxx, gyy = np.meshgrid(np.arange(origin[0] + cfg.cell / 2, bounds[2], cfg.cell), np.arange(origin[1] + cfg.cell / 2, bounds[3], cfg.cell))
+        e = (dtm - true_terrain(gxx, gyy))[5:-5, 5:-5]; report["dtm_rmse_vs_truth_m"] = float(np.sqrt(np.mean(e ** 2))); log.info("DTM RMSE vs true terrain: %.3f m", report["dtm_rmse_vs_truth_m"])
+    if args.compare:
+        from filters import pmf, slope_filter
+        ok = np.isfinite(xyz).all(1); p = pmf(xyz[ok], cell=cfg.cell, max_window=cfg.max_window, slope=cfg.pmf_slope)[0]; s = slope_filter(xyz[ok])
+        cmp = {}
+        for nm, g in (("PMF", p), ("Slope", s)):
+            full = np.zeros(len(xyz), bool); full[np.where(ok)[0][g]] = True
+            if ref is not None: cmp[nm] = {k: float(v) for k, v in metrics(full, ref).items()}
+        report["comparison"] = cmp; log.info("comparison: %s", cmp)
 
-best = "PMF+MRF(ICM)"
-dtm, origin = dtms[best]
-save_geotiff(os.path.join(args.out, "dtm.tif"), dtm, origin)
-write_las(os.path.join(args.out, "classified.las"), xyz_c, results[best])
+    fig, ax = plt.subplots(1, 3, figsize=(17, 5))
+    s_ = ax[0].scatter(xyz[:, 0], xyz[:, 1], c=xyz[:, 2], s=1, cmap="terrain"); ax[0].set_title("Raw points (colour = elevation)"); plt.colorbar(s_, ax=ax[0])
+    ax[1].scatter(xyz[~ground, 0], xyz[~ground, 1], s=1, c="green", label="non-ground"); ax[1].scatter(gx[:, 0], gx[:, 1], s=1, c="saddlebrown", label="ground"); ax[1].legend(markerscale=8); ax[1].set_title("Classification")
+    im = ax[2].imshow(dtm, origin="lower", cmap="terrain", extent=[bounds[0], bounds[2], bounds[1], bounds[3]]); ax[2].set_title(f"DTM ({cfg.cell:g} m)"); plt.colorbar(im, ax=ax[2])
+    plt.tight_layout(); plt.savefig(os.path.join(args.out, "result.png"), dpi=110); plt.close(fig)
+    json.dump(report, open(os.path.join(args.out, "report.json"), "w"), indent=2, default=str)
+    log.info("saved classified.las, dtm.tif, result.png, report.json in %s", args.out)
 
-fig, ax = plt.subplots(1, 3, figsize=(17, 5))
-s = ax[0].scatter(xyz_c[:, 0], xyz_c[:, 1], c=xyz_c[:, 2], s=1, cmap="terrain"); ax[0].set_title("Raw points (colour = elevation)"); plt.colorbar(s, ax=ax[0])
-g = results[best]; ax[1].scatter(xyz_c[~g, 0], xyz_c[~g, 1], s=1, c="green", label="non-ground"); ax[1].scatter(xyz_c[g, 0], xyz_c[g, 1], s=1, c="saddlebrown", label="ground"); ax[1].legend(markerscale=8); ax[1].set_title(f"Classification ({best})")
-im = ax[2].imshow(dtm, origin="lower", cmap="terrain", extent=[bounds[0], bounds[2], bounds[1], bounds[3]]); ax[2].set_title("DTM (1 m)"); plt.colorbar(im, ax=ax[2])
-plt.tight_layout(); plt.savefig(os.path.join(args.out, "result.png"), dpi=110)
-print("\nsaved: dtm.tif, classified.las, result.png")
+
+if __name__ == "__main__":
+    try: main()
+    except InputError as e:
+        print(f"error: {e}", file=sys.stderr); sys.exit(2)
+    except Exception as e:
+        logging.getLogger("lidar_dtm").exception("unexpected failure"); print(f"unexpected error: {type(e).__name__}: {e}", file=sys.stderr); sys.exit(1)

@@ -4,14 +4,18 @@ from scipy.ndimage import grey_opening, minimum_filter
 from scipy.spatial import cKDTree
 
 # ---------- preprocessing ----------
-def remove_outliers(xyz, k=8, n_std=3.0):
-    """Statistical outlier removal on z: a point is noise if its z differs strongly from
-    the median z of its k nearest XY neighbours. Returns boolean keep-mask."""
+def remove_outliers(xyz, k=8, n_std=3.0, workers=1):
+    """Gross-error removal on z: a point is noise if its z differs strongly from the median z of its k nearest XY
+    neighbours. Threshold = max(n_std * 10 * MAD, 15 m), so only isolated spikes (birds, multipath) go; trees and
+    buildings stay. Returns a boolean keep-mask. Clouds with fewer than 3 points are returned unchanged."""
+    n = len(xyz)
+    if n < 3:
+        return np.ones(n, bool)
+    k = min(k, n - 1)
     tree = cKDTree(xyz[:, :2])
-    _, idx = tree.query(xyz[:, :2], k=k + 1)
+    _, idx = tree.query(xyz[:, :2], k=k + 1, workers=workers)
     med = np.median(xyz[idx[:, 1:], 2], axis=1)
     resid = xyz[:, 2] - med
-    # gross-error test (robust scale, MAD) -- trees/buildings are NOT removed, only isolated spikes
     mad = np.median(np.abs(resid - np.median(resid))) * 1.4826 + 1e-9
     return np.abs(resid) < max(n_std * 10 * mad, 15.0)
 
