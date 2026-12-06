@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
-data/
+data/*
+!data/reference/
 results/
 sweep/
 demo_out/
@@ -9,3 +10,5 @@ cv/features/
 *.las
 *.laz
 result.png
+.agents/
+.claude/
