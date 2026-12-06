@@ -1,0 +1,14 @@
+{
+ "cell": 1.0,
+ "max_window": 33.0,
+ "pmf_slope": 0.15,
+ "sigma": 0.2,
+ "beta": 0.1,
+ "rounds": 5,
+ "neighbours": 8,
+ "min_points": 50,
+ "workers": -1,
+ "self_exclude": false,
+ "adapt_gain": 0.0,
+ "below_pen": 6.0
+}

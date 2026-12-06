@@ -53,6 +53,7 @@ def _work(args):
     return rows
 
 def run_grid(cfgs, out_csv, workers=4):
+    from guard import check_writable; check_writable(out_csv)          # never overwrite the archived baseline results
     with ProcessPoolExecutor(workers) as ex:
         rows = [r for part in ex.map(_work, [(n, cfgs) for n in NAMES]) for r in part]
     pd.DataFrame(rows).to_csv(out_csv, index=False); return out_csv
@@ -61,6 +62,7 @@ if __name__ == "__main__":
     run_id = sys.argv[1]; opts = {}
     for a in sys.argv[2:]:
         k, v = a.split("="); opts[k] = {"True": True, "False": False}.get(v, float(v) if v.replace(".", "").replace("-", "").isdigit() else v)
+    from guard import check_writable; check_writable(f"runs/{run_id}/config.json")
     os.makedirs(f"runs/{run_id}", exist_ok=True)
     json.dump(dict(run_id=run_id, options=opts, default=DEFAULT, grid=dict(pmf=PMF_GRID, sigma=SIGMAS, beta=BETAS, rounds=ROUNDS),
                    started=time.strftime("%Y-%m-%d %H:%M:%S")), open(f"runs/{run_id}/config.json", "w"), indent=1)

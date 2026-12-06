@@ -1,79 +1,58 @@
-# Terrain (DTM) Extraction from LiDAR — AD301 project
+# Terrain (DTM) extraction from airborne LiDAR
 
-Pipeline: LAS/LAZ -> outlier removal -> ground filtering -> DTM (GeoTIFF) -> evaluation.
+AD301 AI course project 30. Input: an airborne LiDAR point cloud (LAS/LAZ or text `x y z`). Output: a ground / non-ground classification, a classified LAS file and a 1 m bare-earth DTM (GeoTIFF), with a metrics report.
 
-| file | what it does |
+**Method.** (1) outlier removal, (2) progressive morphological filter (PMF) for an initial ground estimate, (3) a five-round terrain-estimation agent: estimate the terrain under each point from the current ground points (inverse-distance weighting), score each point with a Gaussian ground model against a flat object prior plus a Potts neighbour term, solve by iterated conditional modes, repeat, (4) Delaunay interpolation of the ground points to a DTM. Details: `docs/METHODOLOGY.md`.
+
+## Headline results (honest version)
+| | PMF | proposed |
+|---|---|---|
+| F1, 15 ISPRS samples, leave-one-sample-out | 94.66 % | **96.12 %** (+1.46, 95 % CI [+0.36, +2.78], 10 of 15 samples better, Wilcoxon p = 0.026) |
+| Type I / Type II (LOSO) | 5.32 / 9.38 % | 4.01 / 6.41 % |
+| leave-one-site-out F1 | - | 96.15 % |
+| DTM RMSE vs DTM from reference ground, ISPRS (mean of samples) | 1.72 m | 0.95 m (driven by 3 samples; 0.91 vs 0.89 m without them) |
+| USGS 250 m window, same measure | 0.256 m | 0.231 m |
+| synthetic city, RMSE vs true terrain | 0.64 m | 0.04 m |
+
+Read these with the caveats below: DTM numbers are **agreement with a DTM interpolated from labelled ground, not absolute terrain accuracy**; the configuration grid was designed after seeing all samples, so held-out F1 is optimistic by an unknown amount; there are only 15 samples at 7 sites. Full numbers: `docs/RESULTS_REPORT.md`.
+
+## Quick start
+```bash
+python3.10 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+export PYTHONPATH=.
+python main.py --out out/demo --seed 0                        # synthetic demo, no data needed
+python main.py data/reference/samp11.txt --out out/samp11     # ISPRS sample with scoring
+python main.py tile.las --crs EPSG:6350 --out out/tile        # your own tile
+python tests.py && python tests_edge.py                       # 27 tests
+```
+Outputs in `--out`: `classified.las` (class 2 = ground), `dtm.tif` (NoData -9999), `report.json`, `result.png`, `run.log`. Datasets and every other command: `docs/REPRODUCIBILITY.md`.
+
+## Limitations (summary; details and evidence in `docs/LIMITATIONS.md`)
+1. **Uphill boundary recall loss on steep planar terrain**: recall 1.00 up to slope 0.3, 0.84 at 0.6; a band at the uphill edge is lost, worse on small tiles (0.68 at 30 m, 0.95 at 200 m for slope 0.6).
+2. **Iterations versus low-roof leakage**: the boundary regrows about 1 m per round, so more rounds fix slopes but let ground labels climb onto low roofs.
+3. **Low roofs below PMF's height tolerance** are accepted by the initial filter and can be reinforced.
+4. **Near-ground Type I / II ambiguity**: 62.8 % of remaining Type II objects are under 1 m high.
+5. **Sensitivity to point density and tile size** (measured on real data in `experiments/limits/results/`).
+6. **Height-only classification**: returns, gradient boosting and segment features gave no gain (`cv/negative_results.md`).
+7. Validation limits: DTM RMSE is agreement not accuracy; the USGS crop has no embedded CRS; small benchmark.
+
+**Why five rounds, not E5/E6?** Five is the retained operating point: F1 is flat after about three rounds, and the two variants that iterate further (E5 convergence, E6 adaptive stop) gained at most +0.33 / +0.18 F1 but raised Type II by +0.62 / +0.56 points, over the pre-registered +0.5 limit, and E6 still leaked onto a low roof by 1.66 points. Neither passed, so production is unchanged.
+
+## Experiment status
+Production (tag `baseline-v1`) = accepted. A1-A3, E1-E6 and the learned/height-feature negative results = rejected, all kept and documented with seeds and commands in `docs/EXPERIMENT_REGISTRY.md`. The optimisation phase is closed; no further variants are planned.
+
+## Repository map
+| path | content |
 |---|---|
-| `lasio.py` | read/write LAS (class 2 = ground) |
-| `filters.py` | outlier removal, **PMF** (Zhang 2003), **slope filter** (Vosselman 2000), **MRF + ICM refinement** (probabilistic reasoning) |
-| `dtm.py` | TIN-style linear interpolation of ground points to a grid, GeoTIFF export |
-| `evaluate.py` | precision, recall, F1, Type I/II error |
-| `synth.py` | synthetic scene with known ground truth (terrain + buildings + trees + outliers) |
-| `main.py` | runs everything and compares methods |
+| `main.py`, `pipeline.py`, `filters.py`, `agent.py`, `dtm.py`, `lasio.py`, `evaluate.py`, `synth.py` | production code (unchanged since the baseline commit) |
+| `evalkit.py`, `protocols.py`, `guard.py` | benchmark grid, protocols, write guard for protected baseline results |
+| `tests.py`, `tests_edge.py` | 27 tests |
+| `configs/default.json` | default configuration |
+| `experiments/` | steep-slope E1-E6 and limitation sensitivity studies |
+| `validation/` | independent DTM validation audit (`VALIDATION_AUDIT.md`) |
+| `final/` | tables, figures, verification scripts, integrity manifest |
+| `runs/` | archived runs (`baseline_v1` protected), `DECISIONS.md` |
+| `docs/` | documentation, `figures/`, `tables/` |
 
-Run: `python main.py` (synthetic) or `python main.py your_tile.las` (real data from OpenTopography / USGS 3DEP).
-Real data without class-2 labels: metrics are skipped, only timing/DTM are produced.
-
-## AI-syllabus component
-Ground/non-ground is modelled as a hidden label field (Markov Random Field): Gaussian likelihood on height above
-estimated terrain + Potts smoothness over k nearest neighbours, solved by Iterated Conditional Modes.
-
-## Using the ISPRS Filtertest data
-Download `reference.zip` and one or more site ZIPs (e.g. csite1_orig.zip) from
-https://www.utwente.nl/en/itc/isprs/wgIII-3/filtertest/ and unzip. The reference file has `X Y Z label` (0 = ground, 1 = non-ground):
-
-    python main.py path/to/reference_file.txt --cell 1.5 --slope 0.2
-
-`--cell`, `--slope`, `--max-window` are the main parameters to tune per site (steep city/forest sites need a larger slope).
-
-## Running everything
-`python run_all.py` runs all 15 ISPRS reference samples (default and tuned settings) and writes
-`results/summary.md`, `results/summary.csv`, `results/f1_chart.png`. Scoring covers every labelled point
-(outliers removed in preprocessing count as predicted non-ground).
-Single sample: `python main.py data/reference/samp12.txt --cell 1.5 --slope 0.2 --max-slope 0.7 --out results/samp12`.
-
-## Outputs for every sample
-`results/tuned/<sample>/` holds `result.png` (raw points, ground/non-ground map, DTM), `dtm.tif` (GeoTIFF) and
-`classified.las` for all 15 ISPRS samples, made with: `--cell 1.0 --max-window 33 --slope 0.15 --max-slope 1.0`
-(the settings that gave the best mean F1 for PMF+MRF and the slope filter).
-
-## Real USGS 3DEP tile (final DTM demo)
-Tile: USGS_LPC_CA_NoCAL_3DEP_Supp_Funding_2018_D18_w2278n1955.laz (San Francisco, 2018 collection, 4.2 M points; free from rockyweb.usgs.gov / The National Map).
-Needs `pip install "laspy[lazrs]"` to read LAZ.
-
-    python prepare_usgs.py data/usgs/<tile>.laz data/usgs/tile_crop.las      # 250 m window, <= 2 pts/m2, USGS class 2 = ground
-    python main.py data/usgs/tile_crop.las --cell 1.0 --slope 0.15 --max-slope 1.0 --out results/usgs_tile
-    python dtm_compare.py data/usgs/tile_crop.las                            # DTM vs USGS-ground DTM
-
-Result: point-level F1 is only ~0.84 (USGS labels are algorithmic and conservative in dense forest, so our precision is ~0.74),
-but the terrain surface agrees with the USGS-ground DTM: RMSE PMF 0.26 m, Slope 0.47 m, PMF+MRF 0.23 m (median difference ~2 cm).
-
-## Fair evaluation, ablation and MRF update (latest)
-Scripts: `grid_scores.py` (scores 107 settings x 15 samples -> `cv/grid_all.csv`), `analyze_cv.py` (leave-one-out, ablation, error rates ->
-`cv/cv_summary.md`, `cv/ablation.png`), `rounds_test.py`, `paired_rounds.py`. Final outputs for every sample + the USGS tile: `results/final/<sample>/`.
-
-Findings (honest):
-- Held-out (leave-one-sample-out) mean F1: PMF 0.947, PMF+MRF(v1: sigma 0.3, beta 0.6, 1 round) 0.946, slope filter 0.904. So the earlier "MRF is clearly better" came from comparing against untuned PMF.
-- Ablation: the neighbour (Potts/MRF) term adds nothing measurable (beta = 0 is as good as beta > 0; large beta hurts). The gain over plain PMF comes from re-estimating the terrain from the ground points and a Gaussian height test (sigma 0.2): 0.942 -> 0.954 at fixed PMF settings.
-- Re-estimating the terrain over several rounds helps further: rounds 1/2/3 = 0.954 / 0.958 / 0.960 mean F1; 3 rounds beats plain PMF on 13 of 15 samples. New defaults in `main.py`: `--sigma 0.2 --beta 0.1 --rounds 3`. (sigma chosen from a small grid on all samples; the rounds gain is not yet leave-one-out validated.)
-- ISPRS error rates (held-out): PMF type I 5.3% / type II 9.4% / total 6.5%; slope filter 7.6% / 23.4% / 11.5%.
-- USGS forest tile: precision stays ~0.74 for all methods and rounds; the DTM still matches the USGS-ground DTM (RMSE 0.23 m with PMF+MRF).
-
-## Final improvement round (multi-round MRF, speed-up, error maps, tests)
-
-- **Multi-round MRF** (`--rounds 5`, default): terrain is re-estimated from the newly labelled ground between ICM rounds. Leave-one-sample-out (held-out) mean F1: plain PMF 0.947, old single-round MRF 0.946, **multi-round MRF 0.961** (+1.46 points, better on 10 of 15 samples, Wilcoxon p = 0.026). Held-out ISPRS errors, PMF -> new MRF: Type I 5.3% -> 4.0%, Type II 9.4% -> 6.4%, total 6.5% -> 4.9%. Details: `cv/cv_summary2.md`, `cv/grid2_all.csv` (made by `grid_rounds.py` + `analyze_cv2.py`).
-- The Potts neighbour term (beta) adds nothing measurable; the gain comes from the re-estimated terrain.
-- **Slope filter** is now vectorised (`cKDTree.sparse_distance_matrix`); output identical, about 3.5-8x faster.
-- **Error maps**: `error_maps.py` -> `results/final/error_maps.png`. Weak spots: very large buildings kept as ground (samp11) and steep embankments / breaklines removed (samp53).
-- **Tests**: `python tests.py` (4 tests, all pass).
-- USGS tile: precision stays about 0.74 against USGS class labels (their class 2 differs from ours), but the DTM RMSE against the USGS-ground DTM is 0.23 m.
-- `results/final/` was regenerated with the 5-round defaults.
-
-### Things tried that did not help
-Local-plane terrain, median terrain and an object/ground bias in the MRF were all tested (see `cv/negative_results.md`): none beat the simple IDW terrain (0.9626). The MRF is on a plateau, so the code was left simple.
-
-### Where the remaining errors come from
-`error_anatomy.py` shows that about 62% of the objects still kept as ground are less than 1 m above the real terrain, and 87% of the wrongly removed ground is within 0.2 m of it. A segment-level plateau filter (`experiments/`) did not help either. The result is close to what height-based filtering can reach; details in `cv/negative_results.md`.
-
-### More ideas tested and rejected
-Multi-return information (USGS tile) and a learned gradient-boosting refinement on top of the MRF (leave-one-sample-out) were also tried; neither beat the current agent (see `cv/negative_results.md`; code in `experiments/`). A short summary table of everything tried is a good "limitations / future work" section for the report.
+## Documentation index
+`docs/METHODOLOGY.md` method | `docs/RESULTS_REPORT.md` results | `docs/LIMITATIONS.md` limitations | `docs/EXPERIMENT_REGISTRY.md` all experiments | `validation/VALIDATION_AUDIT.md` validation review | `docs/REPRODUCIBILITY.md` how to reproduce | `docs/VERIFICATION_REPORT.md` final verification | `docs/VIVA_PREPARATION.md` viva | `docs/FIGURE_CAPTIONS.md` and `docs/figures/` eight figures | `docs/archive/README_history.md` earlier README.

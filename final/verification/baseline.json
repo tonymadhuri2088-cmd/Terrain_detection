@@ -1,0 +1,14 @@
+{
+ "rows_old": 1140,
+ "rows_new": 1140,
+ "rows_matched": 1140,
+ "counts_identical": {
+  "tp": true,
+  "fp": true,
+  "fn": true,
+  "tn": true
+ },
+ "f1_max_abs_diff": 0.0,
+ "seconds": 50.2,
+ "ok": true
+}

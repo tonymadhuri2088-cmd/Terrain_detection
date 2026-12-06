@@ -1,0 +1,149 @@
+{
+ "all_ok": true,
+ "cases": [
+  {
+   "case": "isprs_samp11",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "f1": 0.9146230910485577,
+   "n_points": 38010,
+   "geotiff": {
+    "crs": "None",
+    "nodata": -9999.0,
+    "res": [
+     1.0,
+     1.0
+    ],
+    "shape": [
+     303,
+     134
+    ],
+    "nan": 0,
+    "nodata_cells": 0,
+    "raster_vs_ground_rmse_m": 0.2674012304735995
+   },
+   "las": {
+    "n": 38010,
+    "classes": [
+     1,
+     2
+    ],
+    "ground": 21235,
+    "report_ground": 21235,
+    "matches": true
+   },
+   "files": [
+    "classified.las",
+    "dtm.tif",
+    "report.json",
+    "result.png",
+    "run.log"
+   ],
+   "synthetic_dtm_rmse_vs_truth": null
+  },
+  {
+   "case": "usgs_crop_crs",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "f1": 0.8483550114766641,
+   "n_points": 125000,
+   "geotiff": {
+    "crs": "EPSG:6350",
+    "nodata": -9999.0,
+    "res": [
+     1.0,
+     1.0
+    ],
+    "shape": [
+     250,
+     250
+    ],
+    "nan": 0,
+    "nodata_cells": 0,
+    "raster_vs_ground_rmse_m": 0.12314370228799641
+   },
+   "las": {
+    "n": 125000,
+    "classes": [
+     1,
+     2
+    ],
+    "ground": 41190,
+    "report_ground": 41190,
+    "matches": true
+   },
+   "files": [
+    "classified.las",
+    "dtm.tif",
+    "report.json",
+    "result.png",
+    "run.log"
+   ],
+   "synthetic_dtm_rmse_vs_truth": null
+  },
+  {
+   "case": "synthetic_demo",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "f1": 0.9999930811648551,
+   "n_points": 80080,
+   "geotiff": {
+    "crs": "None",
+    "nodata": -9999.0,
+    "res": [
+     1.0,
+     1.0
+    ],
+    "shape": [
+     200,
+     200
+    ],
+    "nan": 0,
+    "nodata_cells": 0,
+    "raster_vs_ground_rmse_m": 0.05558046067544494
+   },
+   "las": {
+    "n": 80080,
+    "classes": [
+     1,
+     2
+    ],
+    "ground": 72267,
+    "report_ground": 72267,
+    "matches": true
+   },
+   "files": [
+    "classified.las",
+    "dtm.tif",
+    "report.json",
+    "result.png",
+    "run.log"
+   ],
+   "synthetic_dtm_rmse_vs_truth": 0.03740094699809433
+  },
+  {
+   "case": "missing_file",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "stderr": "error: input file not found: no_such_file.las"
+  },
+  {
+   "case": "bad_config_key",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "stderr": "error: unknown config keys: ['nonsense']"
+  },
+  {
+   "case": "bad_param",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "stderr": "error: config: rounds, beta must be >= 0 and neighbours >= 1"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "tests.py": {
+  "returncode": 0,
+  "passed": 4,
+  "seconds": 2.1,
+  "tail": "all tests passed"
+ },
+ "tests_edge.py": {
+  "returncode": 0,
+  "passed": 23,
+  "seconds": 15.2,
+  "tail": "  a = np.loadtxt(path, ndmin=2)"
+ },
+ "total_passed": 27,
+ "ok": true
+}

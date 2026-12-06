@@ -1,0 +1,8 @@
+{
+ "guard_blocks_run_grid": true,
+ "cli_rerun_of_baseline_id_refused": true,
+ "variants_selftest_bit_identical_to_production": true,
+ "static_scan_write_calls_naming_protected_paths": [],
+ "protected_files_unchanged_after_checks": true,
+ "ok": true
+}

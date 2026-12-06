@@ -1,0 +1,7 @@
+height above true ground (m) bins [0, 0.2, 0.5, 1, 2, 5, 1000000000.0]
+kept objects (Type II) share: [0.146 0.203 0.279 0.117 0.135 0.12 ] 7670
+removed ground (Type I), |dz| share: [0.867 0.082 0.031 0.015 0.006 0.   ] 10306
+
+real	0m8.068s
+user	0m7.256s
+sys	0m0.208s

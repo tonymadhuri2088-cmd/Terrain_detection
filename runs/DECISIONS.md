@@ -24,3 +24,6 @@ All seven variants REJECTED under the pre-registered rule; baseline retained. Ne
 
 ## E6 – conservative adaptive iteration (REJECTED)
 Pre-registered in experiments/steep_slope/PREREG_E6.md. Steep recall +0.0856 (same as E5), but G_bigbld_low roof leakage +1.66 pts and ISPRS Type II +0.56 (LOSO) / +0.53 (LOSO-site) exceed the 0.5 limit. ISPRS LOSO F1 +0.18. Runtime 2-5x on slope-heavy tiles. Production five-round baseline retained; no further variants. See experiments/steep_slope/REPORT_E6.md.
+
+## Final research phase (algorithm optimisation closed)
+Decision: E1-E6 all rejected; production five-round algorithm unchanged; no E7. Added only non-classification material: validation audit, limitation sensitivity studies, tables and figures, `guard.py` (refuses overwriting protected baseline results; `evalkit.py` and `error_maps.py` call it), `final/verify_all.py` with SHA-256 manifest, `configs/default.json`, and the documentation set indexed in README.md. Test count is 27 (4 + 23); earlier status messages said 26.

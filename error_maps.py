@@ -26,4 +26,4 @@ for r, (title, path) in enumerate(DATA):
     im = axes[r, 2].imshow(diff, origin="lower", cmap="RdBu_r", vmin=-2, vmax=2, extent=[b[0], b[2], b[1], b[3]])
     axes[r, 2].set_title(f"{title}\nterrain difference vs reference ground (m); RMSE {np.sqrt(np.mean(diff[5:-5,5:-5]**2)):.2f} m", fontsize=9); axes[r, 2].tick_params(labelsize=7)
     plt.colorbar(im, ax=axes[r, 2], fraction=0.046)
-plt.tight_layout(); plt.savefig("results/final/error_maps.png", dpi=90); print("saved results/final/error_maps.png")
+plt.tight_layout(); plt.savefig("results/error_maps_regenerated.png", dpi=90); print("saved results/error_maps_regenerated.png  (the archived final-results folder is protected)")

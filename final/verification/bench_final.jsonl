@@ -1,0 +1,3 @@
+{"outliers": 0.1, "outliers_peakMB": 101, "pmf": 0.024, "pmf_peakMB": 101, "slope": 0.446, "slope_peakMB": 226, "icm5": 0.472, "icm5_peakMB": 226, "dtm": 0.338, "dtm_peakMB": 226, "dataset": "samp11", "n_points": 38010, "total_agent": 0.596}
+{"outliers": 0.397, "outliers_peakMB": 130, "pmf": 0.043, "pmf_peakMB": 130, "slope": 3.018, "slope_peakMB": 342, "icm5": 1.777, "icm5_peakMB": 342, "dtm": 0.704, "dtm_peakMB": 342, "dataset": "usgs", "n_points": 125000, "total_agent": 2.217}
+{"outliers": 1.165, "outliers_peakMB": 197, "pmf": 0.113, "pmf_peakMB": 197, "slope": 7.734, "slope_peakMB": 358, "icm5": 6.086, "icm5_peakMB": 358, "dtm": 4.033, "dtm_peakMB": 358, "dataset": "synth400", "n_points": 320320, "total_agent": 7.364}
