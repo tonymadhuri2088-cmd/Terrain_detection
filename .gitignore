@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+data/
+results/
+sweep/
+demo_out/
+cv/features/
+*.tif
+*.las
+*.laz
+result.png
