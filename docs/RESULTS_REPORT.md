@@ -15,6 +15,8 @@ On 15 ISPRS Filtertest samples, scored leave-one-sample-out (configuration chose
 
 (Fig. 5, Fig. 6.) Note the fixed-default PMF has lower Type II (4.17) than the proposed method (6.87) but much higher Type I; the two methods sit at different points of the Type I / Type II trade-off, which is why F1 and both error rates are always reported.
 
+Additional existing method (Vosselman 2000 slope filter, held-out, `cv/cv_summary.md`): F1 90.4 %, Type I 7.6 %, Type II 23.4 %, total error 11.5 %.
+
 ## 2. Per-sample results (LOSO, F1 %, Type I %, Type II %)
 | sample   |   PMF_F1 |   agent_F1 |   dF1 |   PMF_TypeI |   agent_TypeI |   PMF_TypeII |   agent_TypeII |
 |:---------|---------:|-----------:|------:|------------:|--------------:|-------------:|---------------:|

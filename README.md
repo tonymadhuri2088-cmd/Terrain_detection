@@ -16,6 +16,30 @@ AD301 AI course project 30. Input: an airborne LiDAR point cloud (LAS/LAZ or tex
 
 Read these with the caveats below: DTM numbers are **agreement with a DTM interpolated from labelled ground, not absolute terrain accuracy**; the configuration grid was designed after seeing all samples, so held-out F1 is optimistic by an unknown amount; there are only 15 samples at 7 sites. Full numbers: `docs/RESULTS_REPORT.md`.
 
+## Figures
+![Architecture](docs/figures/fig01_architecture.png)
+*Fig. 1: pipeline and the five-round terrain-estimation agent.*
+
+![PMF vs proposed](docs/figures/fig02_pmf_vs_proposed.png)
+*Fig. 2: PMF versus the proposed agent on the same tile.*
+
+![DTM comparison](docs/figures/fig03_dtm_comparison.png)
+*Fig. 3: DTMs from PMF and the agent against the DTM from reference ground.*
+
+![Type I / II](docs/figures/fig05_type1_type2.png)
+*Fig. 5: Type I and Type II error, PMF versus agent (held-out).*
+
+![Per-sample F1](docs/figures/fig06_per_sample_f1.png)
+*Fig. 6: per-sample held-out F1, 15 ISPRS samples.*
+
+![Steep slope](docs/figures/fig07_steep_slope_diagnosis.png)
+*Fig. 7: steep-slope limitation (uphill band lost).*
+
+![E5/E6 trade-off](docs/figures/fig08_e5_e6_tradeoff.png)
+*Fig. 8: why more iterations (E5/E6) were rejected.*
+
+Error maps: `docs/figures/fig04_error_maps.png`. All captions: `docs/FIGURE_CAPTIONS.md`. References: `docs/REFERENCES.md`.
+
 ## Quick start
 ```bash
 python3.10 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
@@ -55,4 +79,4 @@ Production (tag `baseline-v1`) = accepted. A1-A3, E1-E6 and the learned/height-f
 | `docs/` | documentation, `figures/`, `tables/` |
 
 ## Documentation index
-`docs/METHODOLOGY.md` method | `docs/RESULTS_REPORT.md` results | `docs/LIMITATIONS.md` limitations | `docs/EXPERIMENT_REGISTRY.md` all experiments | `validation/VALIDATION_AUDIT.md` validation review | `docs/REPRODUCIBILITY.md` how to reproduce | `docs/VERIFICATION_REPORT.md` final verification | `docs/VIVA_PREPARATION.md` viva | `docs/FIGURE_CAPTIONS.md` and `docs/figures/` eight figures | `docs/archive/README_history.md` earlier README.
+`docs/METHODOLOGY.md` method | `docs/RESULTS_REPORT.md` results | `docs/LIMITATIONS.md` limitations | `docs/EXPERIMENT_REGISTRY.md` all experiments | `validation/VALIDATION_AUDIT.md` validation review | `docs/REPRODUCIBILITY.md` how to reproduce | `docs/VERIFICATION_REPORT.md` final verification | `docs/VIVA_PREPARATION.md` viva | `docs/FIGURE_CAPTIONS.md` and `docs/figures/` eight figures | `docs/REFERENCES.md` citations | `submission/` course showcase (info sheet, presentation and demo guide) | `docs/archive/README_history.md` earlier README.
