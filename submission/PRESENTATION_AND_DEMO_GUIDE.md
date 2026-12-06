@@ -46,3 +46,7 @@ Do a dry run first and time it; if it is over 2 minutes, drop step 3 or 5.
 - Show the deck from the Slides artifact (Present mode) or download it as PowerPoint, then record with OBS: Display Capture plus Video Capture Device (webcam, small, in a corner), 1280x720, 30 fps.
 - Check the file size. If over 50 MB, compress in HandBrake: preset Fast 720p30, RF 28 (30 if still too big), audio AAC 64 kbps. Then watch the compressed video once to check that your face, slides and terminal text are readable (increase the terminal font size before recording).
 - Honest wording to keep: DTM error is agreement with labelled ground, not absolute accuracy; the held-out F1 is optimistic because the configuration grid was designed after seeing the samples.
+
+## Optional: visual demo UI (instead of the terminal steps)
+Install once: `pip install streamlit` (in the project folder, same environment). Start: `streamlit run demo_app.py` (opens http://localhost:8501).
+Suggested 2 minutes: (1) samp11 is preselected, press **Run**: show the F1 cards and the comparison table (agent 91.5, PMF 85.1, slope 58.8; one sample, not held-out). (2) **Classification** tab: reference vs agent vs PMF vs slope. (3) **Error map** tab: red = missed ground, blue = objects kept as ground. (4) Move **Rounds** to 1, Run, then back to 5: F1 rises, which is the novelty (re-estimating the terrain). (5) **DTM** tab and **Downloads** (classified.las, dtm.tif). Keep `python tests.py` as the last 10 seconds. Do a dry run first: if the UI fails on the day, use the terminal steps above.
