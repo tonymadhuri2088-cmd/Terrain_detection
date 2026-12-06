@@ -1,0 +1,29 @@
+$ python main.py data/reference/samp11.txt --out demo_out/samp11 --compare
+23:32:45,596 INFO 38,010 points loaded
+23:32:45,655 INFO 38010 points, 60 outliers removed
+23:32:45,963 INFO ground: 21235 of 37950 points (PMF alone: 17616)
+23:32:45,968 INFO precision 0.9265  recall 0.9031  F1 0.9146
+23:32:47,145 INFO comparison: {'PMF': {'precision': 0.9629779837775203, 'recall': 0.7629211420178096, 'f1': 0.851354812272704, 'type1': 0.2370788579821904, 'type2': 0.03938609467455621, 'total': 0.15269665877400684}, 'Slope': {'precision': 0.9511042629686698, 'recall': 0.4249977049481318, 'f1': 0.5874813616319279, 'type1': 0.5750022950518682, 'type2': 0.029339250493096648, 'total': 0.3420941857405946}}
+23:32:49,595 INFO saved classified.las, dtm.tif, result.png, report.json in demo_out/samp11
+
+$ report.json (metrics, comparison)
+agent    {'precision': 0.9265, 'recall': 0.9031, 'f1': 0.9146, 'type1': 0.0969, 'type2': 0.0962, 'total': 0.0966}
+PMF      {'precision': 0.963, 'recall': 0.7629, 'f1': 0.8514, 'type1': 0.2371, 'type2': 0.0394, 'total': 0.1527}
+Slope    {'precision': 0.9511, 'recall': 0.425, 'f1': 0.5875, 'type1': 0.575, 'type2': 0.0293, 'total': 0.3421}
+dtm      {'shape': [303, 134], 'cell': [1.0, 1.0], 'crs': None, 'nodata': -9999.0, 'bounds': [512700.87, 5403547.26, 512834.87, 5403850.26], 'finite_fraction': 1.0}
+
+$ ls demo_out/samp11
+1292567 classified.las
+128447 dtm.tif
+1820 report.json
+662727 result.png
+902 run.log
+
+$ held-out table (LOSO rows)
+| protocol   | method   |     F1 |   F1_sd |   TypeI |   TypeII |   total |
+| LOSO       | PMF      | 94.662 |   3.457 |   5.322 |    9.377 |   6.462 |
+| LOSO       | agent    | 96.122 |   2.077 |   4.007 |    6.41  |   4.903 |
+
+$ python tests.py
+ok   test_pipeline_on_synthetic_scene
+all tests passed
