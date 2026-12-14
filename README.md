@@ -2,6 +2,11 @@
 
 AD301 AI course project 30. Input: an airborne LiDAR point cloud (LAS/LAZ or text `x y z`). Output: a ground / non-ground classification, a classified LAS file and a 1 m bare-earth DTM (GeoTIFF), with a metrics report.
 
+
+**Team:** Tony Madhuri (AD24B1012), Aravind Reddy, Vineet Sinha.
+**Live demo:** https://terrain-dtm-lidar-ad301.streamlit.app/ (free hosting; if it is asleep, press the wake-up button and wait a minute). Run it locally with `pip install streamlit` then `python -m streamlit run demo_app.py`.
+**Release:** `v1.0-final` (frozen submission version; the algorithm is unchanged since `baseline-v1`).
+
 **Method.** (1) outlier removal, (2) progressive morphological filter (PMF) for an initial ground estimate, (3) a five-round terrain-estimation agent: estimate the terrain under each point from the current ground points (inverse-distance weighting), score each point with a Gaussian ground model against a flat object prior plus a Potts neighbour term, solve by iterated conditional modes, repeat, (4) Delaunay interpolation of the ground points to a DTM. Details: `docs/METHODOLOGY.md`.
 
 ## Headline results (honest version)
