@@ -23,7 +23,7 @@ st.markdown("""<style>
 .card b{display:block;font-size:1.9rem;color:#2F7D5B}
 .card span{color:#13232B;font-size:.85rem}
 </style>""", unsafe_allow_html=True)
-st.markdown("""<div class="hero"><small>CS321 · GDA COURSE PROJECT 30</small>
+st.markdown("""<div class="hero"><small>AD301 · AI COURSE PROJECT 30</small>
 <h1>Terrain (DTM) Extraction from LiDAR</h1>
 <p>PMF initialisation + 5-round probabilistic MRF/ICM terrain agent</p>
 <p style="margin-top:8px;color:#7FD1AE;font-size:.75rem;font-weight:700">TEAM MEMBERS</p><p style="color:#fff"><b>Tony Madhuri</b></p><p style="color:#fff"><b>Aravind Reddy</b></p><p style="color:#fff"><b>Krrish Shandilya</b></p><p style="color:#fff"><b>Vineet Sinha</b></p></div>""", unsafe_allow_html=True)
