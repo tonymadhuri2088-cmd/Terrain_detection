@@ -66,6 +66,8 @@ python main.py data/reference/samp11.txt --out out/samp11     # ISPRS sample wit
 python main.py tile.las --crs EPSG:6350 --out out/tile        # your own tile
 python tests.py && python tests_edge.py                       # 27 tests
 ```
+**Interactive demo (Windows, one click):** double-click `run_demo.bat` (runs `preflight.py`, then opens the app at http://localhost:8501). Or `pip install -r requirements-demo.txt` and `python -m streamlit run demo_app.py`. Tabs: classification, error map, DTM, "Why 5 rounds?" (F1 for 1 to 8 rounds) and downloads. Shot list for a recording: `submission/DEMO_VIDEO_SCRIPT.md`.
+
 Outputs in `--out`: `classified.las` (class 2 = ground), `dtm.tif` (NoData -9999), `report.json`, `result.png`, `run.log`. Datasets and every other command: `docs/REPRODUCIBILITY.md`.
 
 ## Limitations (summary; details and evidence in `docs/LIMITATIONS.md`)
