@@ -52,7 +52,7 @@ p = c.paragraphs[0]; run(p, "AD301 · AI COURSE PROJECT 30", True, 10, "7FD1AE")
 p = c.add_paragraph(); run(p, "Terrain (DTM) Extraction from LiDAR", True, 20, "FFFFFF"); p.paragraph_format.space_after = Pt(2)
 p = c.add_paragraph(); run(p, "A probabilistic agent that finds the bare earth under buildings and trees", False, 10.5, "C9D6D2"); p.paragraph_format.space_after = Pt(4)
 p = c.add_paragraph(); run(p, "TEAM MEMBERS", True, 8.5, "7FD1AE"); p.paragraph_format.space_after = Pt(1)
-for nm, extra in (("Tony Madhuri", "   |   Roll no. AD24B1012"), ("Aravind Reddy", ""), ("Vineet Sinha", "")):
+for nm, extra in (("Tony Madhuri", "   |   Roll no. AD24B1012"), ("Aravind Reddy", ""), ("Krrish Shandilya", ""), ("Vineet Sinha", "")):
     p = c.add_paragraph(); run(p, nm, True, 10, "FFFFFF"); run(p, extra, False, 10, "C9D6D2"); p.paragraph_format.space_after = Pt(0)
 spacer(5)
 # problem + objectives side by side

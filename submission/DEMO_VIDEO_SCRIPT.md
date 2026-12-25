@@ -4,7 +4,7 @@ Before recording: double-click `run_demo.bat` (it runs `preflight.py`, then open
 
 | time | on screen | say |
 |---|---|---|
-| 0:00-0:20 | Page header with the three names | "Hello, I am Tony Madhuri, with Aravind Reddy and Vineet Sinha. Our project is Terrain DTM extraction from LiDAR." |
+| 0:00-0:20 | Page header with the four names | "Hello, I am Tony Madhuri, with Aravind Reddy, Krrish Shandilya and Vineet Sinha. Our project is Terrain DTM extraction from LiDAR." |
 | 0:20-0:50 | Same page | Problem: LiDAR points hit buildings and trees as well as ground; we need the bare-earth surface (DTM) for flood models and planning, so every point must be ground or non-ground. |
 | 0:50-1:20 | Press **Run** (samp11 selected) | Our method: a morphological filter gives a first guess, then a probabilistic agent estimates the terrain, scores each point against a ground model and relabels, and repeats five times. |
 | 1:20-1:50 | F1 cards and comparison table | "On this hard sample the agent scores 91.5 F1 against 85.1 for the standard PMF filter and 58.8 for the slope filter. This is one sample; the held-out result over 15 samples is 96.1 against 94.7." |

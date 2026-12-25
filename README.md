@@ -3,7 +3,7 @@
 AD301 AI course project 30. Input: an airborne LiDAR point cloud (LAS/LAZ or text `x y z`). Output: a ground / non-ground classification, a classified LAS file and a 1 m bare-earth DTM (GeoTIFF), with a metrics report.
 
 
-**Team:** Tony Madhuri (AD24B1012), Aravind Reddy, Vineet Sinha.
+**Team:** Tony Madhuri (AD24B1012), Aravind Reddy, Krrish Shandilya, Vineet Sinha.
 **Live demo:** https://terrain-dtm-lidar-ad301.streamlit.app/ (free hosting; if it is asleep, press the wake-up button and wait a minute). Run it locally with `pip install streamlit` then `python -m streamlit run demo_app.py`.
 **Release:** `v1.0-final` (frozen submission version; the algorithm is unchanged since `baseline-v1`).
 
