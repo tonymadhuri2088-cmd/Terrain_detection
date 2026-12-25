@@ -87,7 +87,15 @@ if ref is not None:
         st.dataframe(df, width="stretch")
         st.caption("Demo numbers are for this one sample at the chosen settings. The held-out (leave-one-sample-out) result over 15 samples is PMF 94.66 vs agent 96.12 F1.")
 
-t1, t2, t3, t4 = st.tabs(["Classification", "Error map", "DTM", "Downloads"])
+@st.cache_data(show_spinner=False)
+def rounds_curve(name, sigma, beta, cell, _xyz, _ref):
+    out = []
+    for r in range(1, 9):
+        g, _ = classify(_xyz, Config(rounds=r, sigma=sigma, beta=beta, cell=cell).validate())
+        out.append(metrics(g, _ref)["f1"] * 100)
+    return out
+
+t1, t2, t3, t5, t4 = st.tabs(["Classification", "Error map", "DTM", "Why 5 rounds?", "Downloads"])
 def scat(ax, mask, title):
     ax.scatter(xyz[~mask, 0], xyz[~mask, 1], s=1, c="#3E8E5B", label="non-ground"); ax.scatter(xyz[mask, 0], xyz[mask, 1], s=1, c="#8B5A2B", label="ground")
     ax.set_title(title); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
@@ -113,6 +121,17 @@ with t3:
     s_ = ax[0].scatter(xyz[:, 0], xyz[:, 1], c=xyz[:, 2], s=1, cmap="terrain"); ax[0].set_title("Raw surface (buildings and trees included)"); plt.colorbar(s_, ax=ax[0]); ax[0].set_aspect("equal")
     im = ax[1].imshow(o["dtm"], origin="lower", cmap="terrain", extent=[b[0], b[2], b[1], b[3]]); ax[1].set_title(f"Extracted DTM, {o['cfg'].cell:g} m bare earth"); plt.colorbar(im, ax=ax[1])
     plt.tight_layout(); st.pyplot(fig); plt.close(fig)
+with t5:
+    if ref is None: st.write("Needs reference labels to score each round.")
+    else:
+        import pandas as pd
+        c = o["cfg"]
+        with st.spinner("Running 1 to 8 rounds..."):
+            f1s = rounds_curve(o["name"], c.sigma, c.beta, c.cell, xyz, ref)
+        df = pd.DataFrame({"Agent F1 %": f1s}, index=pd.Index(range(1, 9), name="Rounds of estimate-and-relabel"))
+        if "PMF (Zhang 2003)" in M: df["PMF alone F1 %"] = M["PMF (Zhang 2003)"]["f1"] * 100
+        st.line_chart(df, y_label="F1 %")
+        st.caption("Round 1 is a single pass. Each further round re-estimates the terrain from the new ground labels, which is where the gain comes from (the neighbour term adds nothing). One sample only; the held-out result over 15 samples is on the slides.")
 with t4:
     od = tempfile.mkdtemp(); las = os.path.join(od, "classified.las"); tif = os.path.join(od, "dtm.tif")
     write_las(las, xyz, ground); save_geotiff(tif, o["dtm"], o["origin"], tags=dict(method="linear+nearest"))
